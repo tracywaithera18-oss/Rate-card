@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Services Proposal - Interactive Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            height: 350px;
+            max-height: 350px;
+        }
+        .term-step.active { border-color: #4F46E5; background-color: #EEF2FF; }
+        .term-step:hover { transform: translateY(-2px); transition: transform 0.2s; }
+    </style>
+    <!-- Chosen Palette: Corporate Trust (Slate, Indigo, Emerald) -->
+    <!-- Application Structure Plan: 
+         1. Header: High-level summary (Client, Total Investment).
+         2. Strategic Breakdown Section: Split view with a Donut Chart (Visualizing cost allocation) and an Interactive Service Table. Interacting with the table highlights chart segments.
+         3. Workflow & Terms Section: A linear visual process flow representing the payment timeline (50% start / 50% end) to make the terms easier to digest than a bulleted list.
+         4. Payment Action Center: A focused card for the M-Pesa details with a 'Copy' utility for better UX.
+         Rationale: This structure transforms a static invoice list into a professional presentation of value, helping the client understand exactly where their budget is being utilized.
+    -->
+    <!-- Visualization & Content Choices: 
+         1. Investment Distribution (Donut Chart): Shows the proportion of budget spent on Video vs. Static vs. Strategy. Goal: Inform/Compare. Library: Chart.js.
+         2. Service Table: Detailed line items. Goal: Inform. Interaction: Hover effects linking to chart.
+         3. Payment Timeline: CSS-styled Step Wizard. Goal: Process/Flow. Interaction: Static visual with hover states.
+         4. Payment Card: Large typography for the Till Number. Goal: Action. Interaction: Copy to Clipboard.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Navigation / Brand Header -->
+    <header class="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-bold">P</div>
+                <span class="font-bold text-xl tracking-tight text-slate-900">Proposal<span class="text-indigo-600">View</span></span>
+            </div>
+            <div class="text-sm font-medium text-slate-500">Prepared for: <span class="text-slate-900">info@afrimerkabah.com</span></div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- Section 1: Executive Summary -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="md:col-span-3 bg-white rounded-2xl p-8 shadow-sm border border-slate-100 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-indigo-50 rounded-bl-full -mr-8 -mt-8"></div>
+                <h1 class="text-3xl font-bold text-slate-900 mb-4 relative z-10">Monthly Retainer Package</h1>
+                <p class="text-slate-600 max-w-2xl mb-6 relative z-10 leading-relaxed">
+                    This interactive dashboard outlines your tailored monthly marketing investment. Below, you will find a detailed breakdown of the services included, the allocation of your budget, and the operational terms required to commence our partnership.
+                </p>
+                <div class="flex flex-wrap gap-4 relative z-10">
+                    <div class="bg-indigo-50 text-indigo-700 px-4 py-2 rounded-full text-sm font-semibold">Monthly Retainer</div>
+                    <div class="bg-emerald-50 text-emerald-700 px-4 py-2 rounded-full text-sm font-semibold">Total: KSH 350,000</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Investment Breakdown (Chart + Table) -->
+        <section>
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-slate-900">Investment Allocation</h2>
+                <p class="text-slate-500 mt-2">
+                    Understanding how your monthly investment is distributed across content production and strategic management. Hover over the table rows or chart segments to isolate specific services.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                
+                <!-- Visualization Card -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="text-lg font-semibold text-slate-800 mb-6 text-center">Budget Distribution by Service</h3>
+                    <!-- Chart Container per Requirements -->
+                    <div class="chart-container">
+                        <canvas id="budgetChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-center text-sm text-slate-400">
+                        *Values represented in KSH
+                    </div>
+                </div>
+
+                <!-- Interactive Data Table -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+                        <h3 class="text-lg font-semibold text-slate-800">Service Line Items</h3>
+                        <span class="text-xs font-medium text-slate-500 bg-white px-2 py-1 border rounded">Monthly</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold">
+                                <tr>
+                                    <th class="px-6 py-4">Service Description</th>
+                                    <th class="px-6 py-4 text-center">Qty</th>
+                                    <th class="px-6 py-4 text-right">Total (KSH)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100" id="serviceTableBody">
+                                <!-- JS Populated -->
+                            </tbody>
+                            <tfoot class="bg-indigo-50 font-bold text-indigo-900">
+                                <tr>
+                                    <td class="px-6 py-4" colspan="2">Total Monthly Investment</td>
+                                    <td class="px-6 py-4 text-right">350,000</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Terms & Workflow -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
+            <h2 class="text-2xl font-bold text-slate-900 mb-2">Engagement Terms & Timeline</h2>
+            <p class="text-slate-500 mb-8 max-w-3xl">
+                Our partnership operates on a structured timeline to ensure consistent delivery. The process below outlines the payment schedule and content distribution strategy.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <!-- Timeline/Process Visual -->
+                <div class="space-y-6">
+                    <h3 class="font-semibold text-slate-800 uppercase text-xs tracking-wider mb-4">Payment Structure</h3>
+                    
+                    <!-- Step 1 -->
+                    <div class="term-step flex items-start gap-4 p-4 rounded-lg border border-slate-200 transition-colors cursor-default hover:border-indigo-300">
+                        <div class="flex-shrink-0 w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold">1</div>
+                        <div>
+                            <h4 class="font-bold text-slate-900">Initial Deposit (50%)</h4>
+                            <p class="text-sm text-slate-600 mt-1">Due prior to the commencement of the month's work. Enables resource allocation.</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="term-step flex items-start gap-4 p-4 rounded-lg border border-slate-200 transition-colors cursor-default hover:border-emerald-300">
+                        <div class="flex-shrink-0 w-10 h-10 rounded-full bg-indigo-50 text-indigo-400 flex items-center justify-center font-bold">2</div>
+                        <div>
+                            <h4 class="font-bold text-slate-900">Work & Production</h4>
+                            <p class="text-sm text-slate-600 mt-1">Content creation, strategy execution, and cross-platform posting (IG, TikTok, FB).</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="term-step flex items-start gap-4 p-4 rounded-lg border border-slate-200 transition-colors cursor-default hover:border-indigo-300">
+                        <div class="flex-shrink-0 w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold">3</div>
+                        <div>
+                            <h4 class="font-bold text-slate-900">Final Payment (50%)</h4>
+                            <p class="text-sm text-slate-600 mt-1">Due immediately after content delivery or service commencement for the period.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Terms Box -->
+                <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                    <h3 class="font-semibold text-slate-800 mb-4">Additional Notes</h3>
+                    <ul class="space-y-3">
+                        <li class="flex items-start gap-3">
+                            <span class="text-green-500 mt-1">✓</span>
+                            <span class="text-sm text-slate-700"><strong>Cross-Posting Included:</strong> Maximizing reach across Instagram, TikTok, and Facebook.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-amber-500 mt-1">!</span>
+                            <span class="text-sm text-slate-700"><strong>Paid Ads:</strong> Additional fees apply for paid advertisement usage of the content.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Payment Action -->
+        <section class="bg-indigo-900 text-white rounded-2xl shadow-xl p-8 md:p-12 relative overflow-hidden">
+            <!-- Decorative circle -->
+            <div class="absolute -top-24 -right-24 w-64 h-64 bg-indigo-800 rounded-full opacity-50"></div>
+            
+            <div class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div>
+                    <h2 class="text-2xl font-bold mb-4">Ready to Proceed?</h2>
+                    <p class="text-indigo-200 mb-6">
+                        To activate this retainer package, please process the initial deposit using the details provided.
+                    </p>
+                    <div class="text-sm text-indigo-300 font-mono">Service: Monthly Retainer</div>
+                </div>
+                
+                <div class="bg-white/10 backdrop-blur-sm p-6 rounded-xl border border-white/20 flex flex-col items-center justify-center text-center">
+                    <div class="text-indigo-200 text-sm uppercase tracking-wider mb-2">M-Pesa Till Number</div>
+                    <div class="text-4xl font-extrabold text-white mb-4 tracking-widest" id="tillNumber">8617088</div>
+                    <button id="copyBtn" class="bg-white text-indigo-900 hover:bg-indigo-50 font-bold py-2 px-6 rounded-full transition-all flex items-center gap-2 group">
+                        <span>Copy Number</span>
+                        <span id="copyIcon">📋</span>
+                    </button>
+                    <div id="copyFeedback" class="h-4 text-xs text-green-300 mt-2 font-medium opacity-0 transition-opacity">Copied to clipboard!</div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-50 border-t border-slate-200 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex justify-between items-center">
+            <div class="text-sm text-slate-400">© 2025 Professional Services</div>
+            <div class="text-sm text-slate-400">Rate Card Generated for info@afrimerkabah.com</div>
+        </div>
+    </footer>
+
+    <script>
+        // --- Data Layer ---
+        const services = [
+            { 
+                id: 'video',
+                desc: 'Instagram Reel / Video', 
+                qty: 2, 
+                unit: 100000, 
+                total: 200000,
+                color: '#4F46E5' // Indigo-600
+            },
+            { 
+                id: 'static',
+                desc: 'Instagram Static Post', 
+                qty: 2, 
+                unit: 50000, 
+                total: 100000,
+                color: '#818CF8' // Indigo-400
+            },
+            { 
+                id: 'strategy',
+                desc: 'Marketing Consultation', 
+                qty: 'Monthly', 
+                unit: 50000, 
+                total: 50000,
+                color: '#C7D2FE' // Indigo-200
+            }
+        ];
+
+        // --- DOM Elements ---
+        const tableBody = document.getElementById('serviceTableBody');
+        const copyBtn = document.getElementById('copyBtn');
+        const copyFeedback = document.getElementById('copyFeedback');
+        const chartCanvas = document.getElementById('budgetChart');
+
+        // --- State Management ---
+        let myChart = null;
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTable();
+            initChart();
+            setupInteractions();
+        });
+
+        // --- Render Functions ---
+
+        function renderTable() {
+            tableBody.innerHTML = '';
+            services.forEach((service, index) => {
+                const tr = document.createElement('tr');
+                tr.className = 'group hover:bg-indigo-50/50 transition-colors cursor-pointer border-b border-slate-50 last:border-0';
+                tr.dataset.index = index;
+                
+                tr.innerHTML = `
+                    <td class="px-6 py-4">
+                        <div class="font-medium text-slate-900 group-hover:text-indigo-700 transition-colors">${service.desc}</div>
+                        <div class="text-xs text-slate-400 mt-1">Unit: ${service.unit.toLocaleString()} KSH</div>
+                    </td>
+                    <td class="px-6 py-4 text-center">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800">
+                            ${service.qty}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-right font-semibold text-slate-700">
+                        ${service.total.toLocaleString()}
+                    </td>
+                `;
+
+                // Add hover listeners for chart interaction
+                tr.addEventListener('mouseenter', () => highlightChartSegment(index));
+                tr.addEventListener('mouseleave', () => resetChartSegment());
+
+                tableBody.appendChild(tr);
+            });
+        }
+
+        function initChart() {
+            const ctx = chartCanvas.getContext('2d');
+            
+            // Extract data for chart
+            const labels = services.map(s => s.desc);
+            const dataValues = services.map(s => s.total);
+            const backgroundColors = services.map(s => s.color);
+
+            myChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: dataValues,
+                        backgroundColor: backgroundColors,
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // Critical for container responsiveness
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20,
+                                font: { family: 'Inter', size: 12 }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)', // Slate-900
+                            padding: 12,
+                            titleFont: { family: 'Inter', size: 13, weight: 'bold' },
+                            bodyFont: { family: 'Inter', size: 12 },
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed !== null) {
+                                        label += new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES' }).format(context.parsed);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true
+                    }
+                }
+            });
+        }
+
+        // --- Interaction Logic ---
+
+        function highlightChartSegment(index) {
+            if (!myChart) return;
+            myChart.setActiveElements([{ datasetIndex: 0, index: index }]);
+            myChart.update();
+        }
+
+        function resetChartSegment() {
+            if (!myChart) return;
+            myChart.setActiveElements([]);
+            myChart.update();
+        }
+
+        function setupInteractions() {
+            // Copy to Clipboard Logic
+            copyBtn.addEventListener('click', () => {
+                const number = document.getElementById('tillNumber').innerText;
+                
+                // Fallback for older browsers if navigator.clipboard is patchy in some iframes
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(number).then(() => {
+                        showCopyFeedback();
+                    });
+                } else {
+                    // Fallback using textarea
+                    const textArea = document.createElement("textarea");
+                    textArea.value = number;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    document.execCommand("Copy");
+                    textArea.remove();
+                    showCopyFeedback();
+                }
+            });
+        }
+
+        function showCopyFeedback() {
+            copyFeedback.classList.remove('opacity-0');
+            const originalText = copyBtn.innerHTML;
+            copyBtn.innerHTML = `<span>Copied!</span> <span>✓</span>`;
+            
+            setTimeout(() => {
+                copyFeedback.classList.add('opacity-0');
+                copyBtn.innerHTML = originalText;
+            }, 2000);
+        }
+
+    </script>
+</body>
+</html>
